@@ -1,0 +1,32 @@
+# gitleaks config: the default rules plus rules for this project's secrets.
+# Docs: https://github.com/gitleaks/gitleaks
+title = "Default rules plus WSDOT access codes and env-style secrets"
+
+[extend]
+useDefault = true
+
+# An access code in a WSDOT URL, e.g. ...?apiaccesscode=<value>.
+# Placeholders like {APIACCESSCODE} or YOUR_CODE are too short or contain braces, so they don't match.
+[[rules]]
+id = "wsdot-access-code-in-url"
+description = "WSDOT access code in a URL query string"
+regex = '''(?i)(?:api)?accesscode=([A-Za-z0-9\-]{16,})'''
+secretGroup = 1
+keywords = ["accesscode"]
+
+# A GUID assigned to something named like an access code or API key, in code or config.
+[[rules]]
+id = "access-code-guid-assignment"
+description = "GUID assigned to an access code or API key"
+regex = '''(?i)(?:access|wsdot|api)[\w.\-]{0,20}(?:code|key)[\w.\-"']{0,10}\s*[:=]\s*["']?([0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12})'''
+secretGroup = 1
+keywords = ["access", "wsdot", "api"]
+
+# dotenv-style lines with a real value: WSDOT_ACCESS_CODE=..., STRIPE_SECRET_KEY=..., etc.
+# Empty values (as in .dev.vars.example) and ${VAR} references don't match.
+[[rules]]
+id = "env-style-secret"
+description = "Secret-looking variable assigned a value, dotenv style"
+regex = '''(?m)^\s*(?:export\s+)?[A-Z][A-Z0-9_]*(?:ACCESS_CODE|API_KEY|SECRET|TOKEN|PASSWORD)[A-Z0-9_]*=["']?([^\s"'$]{8,})'''
+secretGroup = 1
+keywords = ["access_code", "api_key", "secret", "token", "password"]

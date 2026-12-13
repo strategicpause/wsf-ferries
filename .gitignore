@@ -1,0 +1,16 @@
+# Dependencies and build output
+node_modules/
+dist/
+coverage/
+
+# Secrets: never commit these. List names only in .env.example.
+.env
+.env.*
+!.env.example
+.dev.vars
+*.pem
+*.key
+
+# Local and OS files
+*.log
+.DS_Store
