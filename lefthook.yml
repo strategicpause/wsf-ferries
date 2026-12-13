@@ -1,0 +1,23 @@
+# Git hooks. Install once per clone: lefthook install
+# CI (.github/workflows/ci.yml and secret-scan.yml) runs the same checks and can't be skipped.
+pre-commit:
+  parallel: true
+  commands:
+    secret-scan:
+      run: gitleaks git --pre-commit --staged --redact --no-banner --config .gitleaks.toml
+    lint:
+      glob: "*.{ts,js,mjs}"
+      run: pnpm exec eslint {staged_files}
+    format:
+      run: pnpm exec prettier --check --ignore-unknown {staged_files}
+
+pre-push:
+  commands:
+    secret-scan-history:
+      run: gitleaks git --redact --no-banner --config .gitleaks.toml
+    typecheck:
+      run: pnpm typecheck
+    deps:
+      run: pnpm check:deps
+    test:
+      run: pnpm test
